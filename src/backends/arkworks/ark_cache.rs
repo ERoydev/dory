@@ -69,21 +69,34 @@ pub fn init_cache(g1_vec: &[ArkG1], g2_vec: &[ArkG2]) {
     }
 
     // Prepare the new cache
-    let g1_prepared: Vec<<Bn254 as Pairing>::G1Prepared> = g1_vec
-        .iter()
-        .map(|g| {
+    #[cfg(feature = "parallel")]
+    use rayon::prelude::*;
+
+    let g1_prepared: Vec<<Bn254 as Pairing>::G1Prepared> = {
+        #[cfg(feature = "parallel")]
+        let iter = g1_vec.par_iter();
+        #[cfg(not(feature = "parallel"))]
+        let iter = g1_vec.iter();
+
+        iter.map(|g| {
             let affine: G1Affine = g.0.into();
             affine.into()
         })
-        .collect();
+        .collect()
+    };
 
-    let g2_prepared: Vec<<Bn254 as Pairing>::G2Prepared> = g2_vec
-        .iter()
-        .map(|g| {
+    let g2_prepared: Vec<<Bn254 as Pairing>::G2Prepared> = {
+        #[cfg(feature = "parallel")]
+        let iter = g2_vec.par_iter();
+        #[cfg(not(feature = "parallel"))]
+        let iter = g2_vec.iter();
+
+        iter.map(|g| {
             let affine: G2Affine = g.0.into();
             affine.into()
         })
-        .collect();
+        .collect()
+    };
 
     *write_guard = Some(Arc::new(PreparedCache {
         g1_prepared,

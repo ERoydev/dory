@@ -273,10 +273,10 @@ pub fn save_setup<E: PairingCurve>(
 
     let mut writer = BufWriter::new(file);
 
-    DorySerialize::serialize_compressed(prover, &mut writer)
+    DorySerialize::serialize_uncompressed(prover, &mut writer)
         .unwrap_or_else(|e| panic!("Failed to serialize prover setup: {e}"));
 
-    DorySerialize::serialize_compressed(verifier, &mut writer)
+    DorySerialize::serialize_uncompressed(verifier, &mut writer)
         .unwrap_or_else(|e| panic!("Failed to serialize verifier setup: {e}"));
 
     tracing::info!("Successfully saved setup to disk");
@@ -318,11 +318,11 @@ where
 
     let mut reader = BufReader::new(file);
 
-    let prover = DoryDeserialize::deserialize_compressed(&mut reader).map_err(|e| {
+    let prover = DoryDeserialize::deserialize_uncompressed(&mut reader).map_err(|e| {
         crate::DoryError::InvalidURS(format!("Failed to deserialize prover setup: {e}"))
     })?;
 
-    let verifier = DoryDeserialize::deserialize_compressed(&mut reader).map_err(|e| {
+    let verifier = DoryDeserialize::deserialize_uncompressed(&mut reader).map_err(|e| {
         crate::DoryError::InvalidURS(format!("Failed to deserialize verifier setup: {e}"))
     })?;
 
